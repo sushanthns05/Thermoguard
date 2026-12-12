@@ -220,21 +220,6 @@ export function lineChart(canvas, { labels, series, yTitle, yUnit, suggestedMin,
   return chart;
 }
 
-/** Re-point an existing line chart at new labels/data without destroying the canvas, so replay ticks never blank. */
-export function updateLineChart(canvas, { labels, series, yTitle, yUnit, suggestedMin, suggestedMax }) {
-  const chart = canvas && Chart.getChart(canvas);
-  if (!chart) return lineChart(canvas, { labels, series, yTitle, yUnit, suggestedMin, suggestedMax });
-  chart.data.labels = labels;
-  series.forEach((s, i) => {
-    const ds = chart.data.datasets[i];
-    if (!ds) return;
-    ds.label = s.label;
-    ds.data = s.data;
-  });
-  chart.update("none");
-  return chart;
-}
-
 /** Grouped bars (vertical) or ranked bars (horizontal). */
 export function barChart(canvas, { labels, series, yTitle, yUnit, horizontal = false, beginAtZero = true }) {
   pruneLive();

@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { lineChart, updateLineChart, destroyCharts, SERIES, THRESHOLD } from "../charts.js";
+import { lineChart, destroyCharts, SERIES, THRESHOLD } from "../charts.js";
 import { esc, icon, num, temp, signed, fmtTs, fmtTime, pageHeader, riskChip, heroStat, statStrip } from "../ui.js";
 
 const RISK_ORDER = { high: 0, elevated: 1, watch: 2, low: 3 };
@@ -98,7 +98,7 @@ function chartSpec({ avail, warning }) {
 
 async function render(el, ctx) {
   const mySeq = ++state.seq;
-  const [p, meta] = await Promise.all([api.predictions(), api.meta()]);
+  const [p, meta] = await Promise.all([api.predictions(false), api.meta()]);
   if (!ctx.isCurrent() || mySeq !== state.seq) return;
   const v = derive(p, meta);
 
@@ -134,27 +134,6 @@ async function render(el, ctx) {
   if (v.avail.length) lineChart(el.querySelector("#p-max"), chartSpec(v));
 }
 
-/** Replay step: refresh the forecasts in place, keeping the old figures visible until the new ones arrive. */
-async function tick(el, ctx) {
-  if (!el.querySelector("#p-max")) return render(el, ctx);
-  const mySeq = state.seq;
-  const [p, meta] = await Promise.all([api.predictions(), api.meta()]);
-  if (!ctx.isCurrent() || mySeq !== state.seq) return;
-  const v = derive(p, meta);
-
-  const set = (sel, html) => { const node = el.querySelector(sel); if (node) node.innerHTML = html; };
-  const asOf = el.querySelector("#pred-asof");
-  if (asOf) asOf.textContent = fmtTs(p.as_of);
-  set("#pred-model", modelMarkup(p));
-  set("#pred-hero", heroMarkup(v));
-  set("#pred-strip", stripMarkup(v));
-  set("#pred-fleet", fleetMarkup(p));
-  set("#pred-anomaly", anomalyMarkup(v));
-  set("#pred-racks", v.racks.map((f) => rackCard(f, v.warning)).join(""));
-  el.querySelector("#pred-chart-empty")?.classList.toggle("hidden", v.avail.length > 0);
-  if (v.avail.length) updateLineChart(el.querySelector("#p-max"), chartSpec(v));
-}
-
-// Forecasts depend on the current telemetry reading, so refresh this page in place
-// whenever the configured replay advance moves to the next reading.
-export default { render, tick, destroy() {} };
+// Forecasts are a standalone snapshot: load them once when the page opens and leave
+// the page static while the replay steps through readings.
+export default { render, live: false, destroy() {} };

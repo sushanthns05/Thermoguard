@@ -106,9 +106,9 @@ export const api = {
   rack: (id, range) => request("GET", `/racks/${encodeURIComponent(id)}`, { params: { range } }),
   // A specific heatmap reading defines its own moment, so it is requested without the replay header.
   heatmap: (timestamp) => request("GET", "/heatmap", { params: { timestamp }, replay: !timestamp }),
-  // Predictions are derived from the current replay reading. Keep the replay
-  // header enabled so the forecast is refit as telemetry advances.
-  predictions: () => request("GET", "/predictions"),
+  // Predictions are derived from the current replay reading by default; pass
+  // replay=false for a static snapshot at the latest reading.
+  predictions: (replay = true) => request("GET", "/predictions", { replay }),
   prediction: (id) => request("GET", `/predictions/${encodeURIComponent(id)}`),
   recommendations: (params) => request("GET", "/recommendations", { params }),
   acknowledge: (id) => request("POST", `/recommendations/${encodeURIComponent(id)}/acknowledge`),
