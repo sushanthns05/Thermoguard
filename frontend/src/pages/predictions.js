@@ -103,4 +103,6 @@ async function render(el, ctx) {
   });
 }
 
-export default { render, live: false, destroy() {} };
+// Forecasts depend on the current telemetry reading, so re-render this page
+// whenever the configured replay refresh advances.
+export default { render, destroy() {} };
